@@ -1,0 +1,92 @@
+version: '3.8'
+
+services:
+  etcd:
+    image: bitnami/etcd:3.5
+    container_name: forum-etcd
+    restart: unless-stopped
+    ports:
+      - "2379:2379"
+    environment:
+      - ALLOW_NONE_AUTHENTICATION=yes
+      - ETCD_ADVERTISE_CLIENT_URLS=http://127.0.0.1:2379
+
+  mysql:
+    image: mysql:8.0
+    container_name: forum-mysql
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: forum
+    volumes:
+      - forum-mysql-data:/var/lib/mysql
+      - ./db:/docker-entrypoint-initdb.d   # 首次启动自动建表
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+  user-rpc:
+    build:
+      context: .
+      dockerfile: Dockerfile.user-rpc
+    container_name: forum-user
+    restart: unless-stopped
+    ports:
+      - "8881:8881"
+    depends_on:
+      - etcd
+      - mysql
+
+  profile-rpc:
+    build:
+      context: .
+      dockerfile: Dockerfile.profile-rpc
+    container_name: forum-profile
+    restart: unless-stopped
+    ports:
+      - "8882:8882"
+    depends_on:
+      - etcd
+      - mysql
+
+  post-rpc:
+    build:
+      context: .
+      dockerfile: Dockerfile.post-rpc
+    container_name: forum-post
+    restart: unless-stopped
+    ports:
+      - "8883:8883"
+    depends_on:
+      - etcd
+      - mysql
+
+  score-rpc:
+    build:
+      context: .
+      dockerfile: Dockerfile.score-rpc
+    container_name: forum-score
+    restart: unless-stopped
+    ports:
+      - "8884:8884"
+    depends_on:
+      - etcd
+      - mysql
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.api-gateway
+    container_name: forum-api
+    restart: unless-stopped
+    ports:
+      - "8888:8888"
+    depends_on:
+      - etcd
+      - user-rpc
+      - profile-rpc
+      - post-rpc
+      - score-rpc
+
+volumes:
+  forum-mysql-data:

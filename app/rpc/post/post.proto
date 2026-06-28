@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package post;
+option go_package = "./post";
+
+message CreatePostReq {
+  int64  user_id = 1;
+  string title   = 2;
+  string content = 3;
+}
+
+message PostResp {
+  int64  id        = 1;
+  int64  user_id   = 2;
+  string title     = 3;
+  string content   = 4;
+  string created_at = 5;
+}
+
+message ListPostReq {
+  int64 page = 1;
+  int64 size = 2;
+}
+
+message ListPostResp {
+  int64      total = 1;
+  repeated PostResp list = 2;
+}
+
+service Post {
+  rpc CreatePost(CreatePostReq) returns(PostResp);
+  rpc ListPost(ListPostReq) returns(ListPostResp);
+}

@@ -1,0 +1,102 @@
+syntax = "v1"
+
+type (
+	// 用户注册
+	RegisterReq {
+		Username string `json:"username"`
+		Password string `json:"password"`
+		Nickname string `json:"nickname,optional"`
+		Email    string `json:"email,optional"`
+	}
+	RegisterResp {
+		Id       int64  `json:"id"`
+		Username string `json:"username"`
+		Nickname string `json:"nickname"`
+	}
+	// 登录
+	LoginReq {
+		Username string `json:"username"`
+		Password string `json:"password"`
+	}
+	LoginResp {
+		Id       int64  `json:"id"`
+		Username string `json:"username"`
+		Nickname string `json:"nickname"`
+		Token    string `json:"token"`
+	}
+	// 个人资料
+	ProfileResp {
+		Id       int64  `json:"id"`
+		UserId   int64  `json:"userId"`
+		Bio      string `json:"bio"`
+		Location string `json:"location"`
+		Website  string `json:"website"`
+		Birthday string `json:"birthday"`
+	}
+	UpdateProfileReq {
+		Bio      string `json:"bio,optional"`
+		Location string `json:"location,optional"`
+		Website  string `json:"website,optional"`
+		Birthday string `json:"birthday,optional"`
+	}
+	UpdateProfileResp {
+		Ok bool `json:"ok"`
+	}
+	// 帖子
+	CreatePostReq {
+		Title   string `json:"title"`
+		Content string `json:"content"`
+	}
+	PostResp {
+		Id        int64  `json:"id"`
+		UserId    int64  `json:"userId"`
+		Title     string `json:"title"`
+		Content   string `json:"content"`
+		CreatedAt string `json:"createdAt"`
+	}
+	ListPostReq {
+		Page int `json:"page,optional,default=1"`
+		Size int `json:"size,optional,default=10"`
+	}
+	ListPostResp {
+		Total int64      `json:"total"`
+		List  []PostResp `json:"list"`
+	}
+	// 积分
+	ScoreResp {
+		Score int64 `json:"score"`
+	}
+)
+
+service forum-api {
+	// 用户注册登录（公开）
+	@handler Register
+	post /user/register (RegisterReq) returns (RegisterResp)
+
+	@handler Login
+	post /user/login (LoginReq) returns (LoginResp)
+}
+
+@server (
+	jwt: Auth
+)
+service forum-api {
+	// 个人资料（需 JWT）
+	@handler GetProfile
+	get /profile returns (ProfileResp)
+
+	@handler UpdateProfile
+	put /profile (UpdateProfileReq) returns (UpdateProfileResp)
+
+	// 帖子（需 JWT）
+	@handler CreatePost
+	post /post/create (CreatePostReq) returns (PostResp)
+
+	@handler ListPost
+	get /post/list (ListPostReq) returns (ListPostResp)
+
+	// 积分（需 JWT）
+	@handler GetScore
+	get /score returns (ScoreResp)
+}
+
